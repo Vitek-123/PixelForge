@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="page-heading">
+        <div>
+            <h1>История преобразований</h1>
+            <p>Сохранённые изображения и параметры обработки.</p>
+        </div>
+
+        <a class="button secondary" href="{% url 'generator' %}">
+            Новое изображение
+        </a>
+    </div>
+
+    <!-- Таблица сохранённых преобразований -->
+    <div class="history-panel">
+        <table>
+            <thead>
+                <tr>
+                    <th>Изображение</th>
+                    <th>Размер пикселя</th>
+                    <th>Цветов</th>
+                    <th>Дата</th>
+                    <th></th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for record in records %}
+                    <tr>
+                        <td>
+                            <div class="history-image">
+                                {% if record.result %}
+                                    <img src="{{ record.result.url }}" alt="" loading="lazy">
+                                {% endif %}
+                                <span>{{ record.filename }}</span>
+                            </div>
+                        </td>
+                        <td>{{ record.pixel_size }} px</td>
+                        <td>{{ record.colors }}</td>
+                        <td>{{ record.created_at|date:"d.m.Y H:i" }}</td>
+                        <td>
+                            <a href="{% url 'result' record.id %}">Открыть</a>
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr>
+                        <td class="empty-history" colspan="5">История пока пуста.</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+{% endblock %}

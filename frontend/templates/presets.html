@@ -1,0 +1,73 @@
+{% extends "base.html" %}
+
+{% block content %}
+    <div class="page-heading">
+        <div>
+            <h1>Пресеты</h1>
+            <p>Сохраняйте наборы настроек для следующих изображений.</p>
+        </div>
+    </div>
+
+    <div class="module-layout">
+        <!-- Список сохранённых пресетов -->
+        <section class="history-panel">
+            <table class="presets-table">
+                <thead>
+                    <tr>
+                        <th>Название</th>
+                        <th>Пиксель</th>
+                        <th>Цветов</th>
+                        <th>Действия</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for preset in presets %}
+                        <tr>
+                            <td>{{ preset.name }}{% if not preset.user_id %}
+                                <div class="form-note">Общий</div>
+                            {% endif %}</td>
+                            <td>{{ preset.pixel_size }} px</td>
+                            <td>{{ preset.colors }}</td>
+                            <td class="table-actions">
+                                <a href="{% url 'generator' %}?preset={{ preset.id }}">Применить</a>
+                                <form
+                                    method="post"
+                                    action="{% url 'delete_preset' preset.id %}"
+                                    onsubmit="return confirm('Удалить пресет?')"
+                                >
+                                    {% csrf_token %}
+                                    <button type="submit" class="text-button">Удалить</button>
+                                </form>
+                            </td>
+                        </tr>
+                    {% empty %}
+                        <tr>
+                            <td class="empty-history" colspan="4">Пресетов пока нет.</td>
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </section>
+
+        <!-- Форма создания нового пресета -->
+        <section class="settings">
+            <h2>Новый пресет</h2>
+
+            <form method="post" class="standard-form">
+                {% csrf_token %}
+                {{ form.non_field_errors }}
+
+                {% for field in form %}
+                    <div class="form-field">
+                        {{ field.label_tag }}
+                        {{ field }}
+                        {{ field.errors }}
+                    </div>
+                {% endfor %}
+
+                <button class="button primary" type="submit">Сохранить пресет</button>
+            </form>
+        </section>
+    </div>
+{% endblock %}

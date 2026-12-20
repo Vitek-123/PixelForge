@@ -1,0 +1,136 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block content %}
+    <div class="page-heading">
+        <div>
+            <h1>Генератор Pixel Art</h1>
+            <p>Преобразуйте изображение в пиксельную графику.</p>
+        </div>
+
+        <!-- Скачивание доступно после преобразования -->
+        {% if record %}
+            <form method="post" action="{% url 'export' record.id %}" id="export-form">
+                {% csrf_token %}
+                <div class="export-controls">
+                    <a class="button secondary" href="{% url 'presets' %}?history={{ record.id }}">Сохранить пресет</a>
+
+                    <select name="format" aria-label="Формат экспорта">
+                        <option value="PNG">PNG</option>
+                        <option value="JPEG">JPEG</option>
+                        <option value="WEBP">WEBP</option>
+                    </select>
+
+                    <button type="submit" class="button secondary">Скачать</button>
+                </div>
+            </form>
+        {% endif %}
+    </div>
+
+    <form
+        id="generator-form"
+        method="post"
+        action="{% url 'generator' %}"
+        enctype="multipart/form-data"
+        class="workspace"
+    >
+        {% csrf_token %}
+
+        <!-- Предпросмотр исходного и готового изображения -->
+        <section class="previews">
+            <div class="images">
+                <div>
+                    <h2>Оригинал</h2>
+                    <div class="preview">
+                        <img
+                            id="original"
+                            {% if record %}src="{{ record.original.url }}"{% else %}hidden{% endif %}
+                            alt="Исходное изображение"
+                        >
+                        <label
+                            class="empty-preview upload-placeholder"
+                            for="{{ form.image.id_for_label }}"
+                            id="empty-original"
+                            {% if record %}hidden{% endif %}
+                        >
+                            <span>Загрузить изображение</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <h2>Pixel Art</h2>
+                    <div class="preview">
+                        {% if record %}
+                            <img
+                                id="result-image"
+                                class="pixel"
+                                src="{{ record.result.url }}"
+                                alt="Пиксельное изображение"
+                            >
+                        {% endif %}
+                        <span class="empty-preview" id="empty-result" {% if record %}hidden{% endif %}>
+                            <span>Результат появится здесь</span>
+                        </span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="upload">
+                <div class="upload-control">
+                    <label for="{{ form.image.id_for_label }}">Выбор изображения</label>
+                    {{ form.image }}
+                    {{ form.image.errors }}
+                </div>
+                <span class="file-note">PNG, JPG, WEBP, BMP · до 10 МБ</span>
+            </div>
+
+            {% if record %}
+                <p class="filename" id="result-filename">{{ record.filename }}</p>
+            {% endif %}
+        </section>
+
+        <!-- Параметры обработки -->
+        <aside class="settings">
+            <div class="settings-heading">
+                <h2>Настройки</h2>
+                <button type="button" class="reset-button" id="reset-settings">Сбросить</button>
+            </div>
+
+            <div class="preset-control">
+                <label for="id_preset">Пресет</label>
+                <select id="id_preset" name="preset">
+                    <option value="">Без пресета</option>
+                    {% for preset in presets %}
+                        <option
+                            value="{{ preset.id }}"
+                            data-pixel-size="{{ preset.pixel_size }}"
+                            data-colors="{{ preset.colors }}"
+                            data-brightness="{{ preset.brightness }}"
+                            data-contrast="{{ preset.contrast }}"
+                            data-saturation="{{ preset.saturation }}"
+                            {% if form.preset.value|stringformat:"s" == preset.id|stringformat:"s" %}selected{% endif %}
+                        >{{ preset.name }}</option>
+                    {% endfor %}
+                </select>
+                {{ form.preset.errors }}
+            </div>
+
+            {% for field in form %}
+                {% if field.name != 'image' and field.name != 'preset' %}
+                    <div class="setting">
+                        {{ field.label_tag }}
+                        <div class="slider">
+                            {{ field }}<output for="{{ field.id_for_label }}">{{ field.value }}</output>
+                        </div>
+                        {{ field.errors }}
+                    </div>
+                {% endif %}
+            {% endfor %}
+
+            <button type="submit" class="button primary">Преобразовать</button>
+        </aside>
+    </form>
+
+    <script src="{% static 'generator.js' %}"></script>
+{% endblock %}

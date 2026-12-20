@@ -1,0 +1,35 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>PixelForge</title>
+    <link rel="stylesheet" href="{% static 'style.css' %}">
+</head>
+<body>
+    <!-- Общая шапка и навигация -->
+    <header>
+        <div class="header-inner">
+            <a class="brand" href="{% url 'generator' %}">PixelForge</a>
+
+            <nav aria-label="Навигация">
+                <a href="{% url 'generator' %}"
+                   {% if request.resolver_match.url_name == 'generator' or request.resolver_match.url_name == 'result' %}aria-current="page"{% endif %}>Генератор</a>
+
+                <a href="{% url 'history' %}"
+                   {% if request.resolver_match.url_name == 'history' %}aria-current="page"{% endif %}>История</a>
+
+                <a href="{% url 'presets' %}"
+                   {% if request.resolver_match.url_name == 'presets' %}aria-current="page"{% endif %}>Пресеты</a>
+
+                <a href="{% url 'admin:index' %}">Админка</a>
+            </nav>
+        </div>
+    </header>
+
+    <main>
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
