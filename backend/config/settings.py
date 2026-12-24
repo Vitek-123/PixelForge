@@ -49,11 +49,11 @@ WSGI_APPLICATION = "config.wsgi.application"
 DATABASES = {
     "default": {
         "ENGINE": "django.db.backends.postgresql",
-        "NAME": os.getenv("PIXELFORGE_DB_NAME", "pixelforge"),
-        "USER": os.getenv("PIXELFORGE_DB_USER", getpass.getuser()),
-        "PASSWORD": os.getenv("PIXELFORGE_DB_PASSWORD", ""),
-        "HOST": os.getenv("PIXELFORGE_DB_HOST", "127.0.0.1"),
-        "PORT": os.getenv("PIXELFORGE_DB_PORT", "5432"),
+        "NAME": os.getenv("PIXELFORGE_DB_NAME") or "pixelforge",
+        "USER": os.getenv("PIXELFORGE_DB_USER") or "postgres",
+        "PASSWORD": os.getenv("PIXELFORGE_DB_PASSWORD") or "root",
+        "HOST": os.getenv("PIXELFORGE_DB_HOST") or "127.0.0.1",
+        "PORT": os.getenv("PIXELFORGE_DB_PORT") or "5432",
     }
 }
 
